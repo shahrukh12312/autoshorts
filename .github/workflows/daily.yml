@@ -1,0 +1,49 @@
+name: AutoShorts
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: auto, post, stats or publish
+        default: auto
+      video_id:
+        description: video to publish
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: autoshorts
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MODE: ${{ inputs.mode || 'auto' }}
+      VIDEO_ID: ${{ inputs.video_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        run: python3 engine.py gate >> "$GITHUB_OUTPUT"
+      - if: steps.gate.outputs.go == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core
+          pip install -q edge-tts
+      - if: steps.gate.outputs.go == 'true'
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: python3 engine.py
+      - if: always() && steps.gate.outputs.go == 'true'
+        run: |
+          [ -d data ] || exit 0
+          git config user.name autoshorts
+          git config user.email autoshorts@users.noreply.github.com
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -qm "update data"
+          git pull -q --rebase && git push -q
