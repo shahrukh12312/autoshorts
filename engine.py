@@ -213,11 +213,35 @@ def main():
         state["error"] = ""
     except Exception as e:
         failed = True
-        state["error"] = f"{now():%d %b %H:%M} - {e}"[:600]
+        state["error"] = f"{now():%d %b %H:%M} - {explain(e)}"
         print(state["error"])
     save("data/state.json", state)
     stats(tok, state)
     sys.exit(1 if failed else 0)
+
+def explain(e):
+    t = str(e)
+    for key, msg in (("unauthorized_client", "YouTube sign-in does not match the Client ID. Tap 'Link my YouTube and start' again."),
+                     ("invalid_grant", "YouTube sign-in expired. Tap 'Link my YouTube and start' again."),
+                     ("invalid_client", "Client ID or secret is wrong. Paste them again, then link again."),
+                     ("has not been used", "Enable 'YouTube Data API v3' in your Google project."),
+                     ("accessNotConfigured", "Enable 'YouTube Data API v3' in your Google project."),
+                     ("youtubeSignupRequired", "That Google account has no YouTube channel. Link the account that owns it."),
+                     ("API key not valid", "The Gemini key is wrong. Paste it again in Setup.")):
+        if key in t:
+            return msg
+    return t[:300]
+
+def safe_main():
+    try:
+        main()
+    except Exception as e:
+        msg = f"{now():%d %b %H:%M} - {explain(e)}"
+        print(e)
+        old = load("data/stats.json", {"channel": "AutoShorts", "subs": 0, "views": 0, "count": 0, "history": [], "videos": []})
+        old.update(error=msg, updated=now().isoformat(timespec="minutes"))
+        save("data/stats.json", old)
+        sys.exit(1)
 
 def gate():
     t = now()
@@ -226,4 +250,4 @@ def gate():
     print("go=" + ("true" if go else "false"))
 
 if __name__ == "__main__":
-    gate() if "gate" in sys.argv else main()
+    gate() if "gate" in sys.argv else safe_main()
