@@ -109,23 +109,23 @@ def speak(text, cfg, out):
     raise RuntimeError(f"voice failed: {err}")
 
 def footage(query, out):
-    key = os.environ.get("PEXELS_API_KEY")
+    key = os.environ.get("PIXABAY_API_KEY")
     if not key:
         return False
     try:
-        r = http("https://api.pexels.com/videos/search?" + P.urlencode({"query": query, "orientation": "portrait", "per_page": 8}),
-                 headers={"Authorization": key})[0]
-        vids = r.get("videos", [])
-        random.shuffle(vids)
-        for v in vids:
-            files = [f for f in v["video_files"] if f.get("width") and 700 <= f["width"] <= 1440]
-            if files:
-                data = http(files[0]["link"], raw=True)
-                with open(out, "wb") as f:
-                    f.write(data)
-                return True
+        r = http("https://pixabay.com/api/videos/?" + P.urlencode({"key": key, "q": query[:100], "per_page": 10, "safesearch": "true"}))[0]
+        hits = r.get("hits", [])
+        random.shuffle(hits)
+        for v in hits:
+            for size in ("medium", "small"):
+                f = v["videos"].get(size, {})
+                if f.get("url") and f.get("height", 0) >= 700:
+                    data = http(f["url"], raw=True)
+                    with open(out, "wb") as o:
+                        o.write(data)
+                    return True
     except Exception as e:
-        print("footage skipped:", e)
+        print("footage skipped:", str(e).replace(key, "***"))
     return False
 
 def stamp(t):
@@ -218,7 +218,10 @@ def main():
             past = state.get("topics", [])
             script = write_script(cfg, trending(tok, cfg.get("region", "PK")), past)
             with tempfile.TemporaryDirectory() as d:
-                new = upload(tok, render(script, cfg, d), metadata(script, cfg))
+                video, meta = render(script, cfg, d), metadata(script, cfg)
+                if any(os.path.exists(os.path.join(d, f"{i}.src.mp4")) for i in range(8)):
+                    meta["snippet"]["description"] += "\nVideo clips: Pixabay"
+                new = upload(tok, video, meta)
             print("uploaded", new)
             state.update(last_post=str(now().date()), topics=(past + [script.get("topic", script["title"])])[-200:])
         state["error"] = ""
