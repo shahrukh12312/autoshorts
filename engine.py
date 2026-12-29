@@ -16,14 +16,16 @@ def save(path, obj):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, indent=1)
 
-def http(url, data=None, headers=None, method=None, raw=False):
+def http(url, data=None, headers=None, method=None, raw=False, timeout=120):
     req = U.Request(url, data=data, headers={"User-Agent": "autoshorts", **(headers or {})}, method=method)
     try:
-        with U.urlopen(req, timeout=300) as r:
+        with U.urlopen(req, timeout=timeout) as r:
             body = r.read()
             return body if raw else (json.loads(body or b"{}"), r.headers)
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"HTTP {e.code} from {url.split('?')[0]}: {e.read()[:400].decode(errors='replace')}")
+    except OSError as e:  # timeouts and dropped connections
+        raise RuntimeError(f"No answer from {url.split('/')[2]}: {e}")
 
 def now():
     return dt.datetime.now(TZ)
@@ -31,13 +33,22 @@ def now():
 def due(cfg, state, t):
     return (not cfg.get("paused")) and t.hour >= int(cfg.get("hour", 18)) and state.get("last_post") != str(t.date())
 
+def retry(fn):
+    for attempt in range(3):
+        try:
+            return fn()
+        except RuntimeError as e:
+            if attempt == 2 or "No answer" not in str(e):
+                raise
+            time.sleep(15)
+
 def token():
     d = P.urlencode({"client_id": os.environ["YT_CLIENT_ID"], "client_secret": os.environ["YT_CLIENT_SECRET"],
                      "refresh_token": os.environ["YT_REFRESH_TOKEN"], "grant_type": "refresh_token"}).encode()
-    return http("https://oauth2.googleapis.com/token", d)[0]["access_token"]
+    return retry(lambda: http("https://oauth2.googleapis.com/token", d))[0]["access_token"]
 
 def yt(tok, path, **q):
-    return http(API + path + "?" + P.urlencode(q), headers={"Authorization": "Bearer " + tok})[0]
+    return retry(lambda: http(API + path + "?" + P.urlencode(q), headers={"Authorization": "Bearer " + tok}))[0]
 
 def trending(tok, region):
     try:
@@ -168,7 +179,7 @@ def upload(tok, path, meta):
                 json.dumps(meta).encode(), {"Authorization": "Bearer " + tok, "Content-Type": "application/json; charset=UTF-8",
                 "X-Upload-Content-Length": str(size), "X-Upload-Content-Type": "video/mp4"})
     with open(path, "rb") as f:
-        return http(h["Location"], f.read(), {"Authorization": "Bearer " + tok, "Content-Type": "video/mp4"}, "PUT")[0]["id"]
+        return http(h["Location"], f.read(), {"Authorization": "Bearer " + tok, "Content-Type": "video/mp4"}, "PUT", timeout=600)[0]["id"]
 
 def publish(tok, vid):
     body = json.dumps({"id": vid, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}).encode()
