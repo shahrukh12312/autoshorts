@@ -1,9 +1,9 @@
 {
  "channel": "1 Minute Maloomat",
- "updated": "2026-12-30T20:19+05:00",
+ "updated": "2026-12-31T17:57+05:00",
  "subs": 57,
- "views": 6344,
- "count": 55,
+ "views": 6345,
+ "count": 56,
  "history": [
   {
    "date": "2026-12-29",
@@ -14,9 +14,23 @@
    "date": "2026-12-30",
    "views": 6344,
    "subs": 57
+  },
+  {
+   "date": "2026-12-31",
+   "views": 6345,
+   "subs": 57
   }
  ],
  "videos": [
+  {
+   "id": "iC4dWg2O8EE",
+   "title": "بٹ کوائن کیا ہے؟",
+   "date": "2026-12-30T15:19:37Z",
+   "privacy": "public",
+   "views": 2,
+   "likes": 1,
+   "comments": 0
+  },
   {
    "id": "e0xBXeYCryg",
    "title": "آسمانی بجلی سورج سے زیادہ گرم کیسے ہے؟",
@@ -49,7 +63,7 @@
    "title": "کیا یہ جاندار کبھی مر نہیں سکتا؟ 😱 | Immortal Jellyfish Facts #Shorts",
    "date": "2026-12-29T08:25:18Z",
    "privacy": "public",
-   "views": 3,
+   "views": 2,
    "likes": 0,
    "comments": 0
   },
@@ -456,15 +470,6 @@
    "privacy": "public",
    "views": 169,
    "likes": 1,
-   "comments": 0
-  },
-  {
-   "id": "z7t0xCSi8H0",
-   "title": "Aroob ka gift😍👜 #duckybhai #viral #duckybhaivlogs #foryou #viralvideo #family #youtubeshorts #vlog",
-   "date": "2024-04-26T10:52:15Z",
-   "privacy": "public",
-   "views": 89,
-   "likes": 3,
    "comments": 0
   }
  ],
