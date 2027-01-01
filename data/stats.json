@@ -1,9 +1,9 @@
 {
  "channel": "1 Minute Maloomat",
- "updated": "2026-12-31T17:57+05:00",
+ "updated": "2027-01-01T18:12+05:00",
  "subs": 57,
- "views": 6345,
- "count": 56,
+ "views": 6346,
+ "count": 57,
  "history": [
   {
    "date": "2026-12-29",
@@ -19,9 +19,23 @@
    "date": "2026-12-31",
    "views": 6345,
    "subs": 57
+  },
+  {
+   "date": "2027-01-01",
+   "views": 6346,
+   "subs": 57
   }
  ],
  "videos": [
+  {
+   "id": "jO8tpBRc760",
+   "title": "شہد کبھی خراب کیوں نہیں ہوتا؟",
+   "date": "2026-12-31T12:58:03Z",
+   "privacy": "public",
+   "views": 0,
+   "likes": 0,
+   "comments": 0
+  },
   {
    "id": "iC4dWg2O8EE",
    "title": "بٹ کوائن کیا ہے؟",
@@ -162,7 +176,7 @@
    "title": "Preparing Sehri with Aroob #ducky #duckybhai #viral #foryou #ytshorts #shortsvideo #shorts #ramadan",
    "date": "2024-05-06T14:35:26Z",
    "privacy": "public",
-   "views": 443,
+   "views": 444,
    "likes": 6,
    "comments": 0
   },
@@ -461,15 +475,6 @@
    "privacy": "public",
    "views": 1232,
    "likes": 24,
-   "comments": 0
-  },
-  {
-   "id": "xD7j3vCEito",
-   "title": "Itni sare Eidi😍💸 #duckybhai #duckybhaivlogs #viral #viralvideo #foryou #family #youtubeshorts #vlog",
-   "date": "2024-04-26T14:10:00Z",
-   "privacy": "public",
-   "views": 169,
-   "likes": 1,
    "comments": 0
   }
  ],
